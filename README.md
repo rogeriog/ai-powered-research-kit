@@ -5,6 +5,18 @@ Conventions, templates and tools for computational research done with AI coding 
 reference is checkable by hand before submission, agents follow written working rules, and cluster jobs follow
 one site-independent directive (with a filled-in example for two real clusters). Everything here has been tested in papers in computational materials science, where it has been used and refined through several human-revision cycles.
 
+## The pitch
+
+Computational research with AI agents works when the agent can trust what it reads. This kit anchors the
+research in two artefacts that grow with it: **the paper** — written as the research happens, with a working
+main/supplementary division — and **a claims registry** that ties every printed number to the script, the
+results file, the environment and the job that produced it. The agent reads both to know where the research
+stands, and it cannot drift far, because the checker verifies the paper against the data. Careful cluster
+guidelines keep the computation honest: smoke tests before full runs, measured walltimes, resumable jobs —
+resources spent once, not twice. The research moves forward on two anchors and a budget.
+
+![The kit in one figure: computational research on two anchors and a budget](docs/assets/kit_overview.png)
+
 ## The idea in one paragraph
 
 A number may appear in the paper only if (1) a script in the repository wrote it into a results file (JSON or
