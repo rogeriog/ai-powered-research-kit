@@ -1,0 +1,58 @@
+{
+ "A": {
+  "k": 627,
+  "n": 950,
+  "rate": 0.66,
+  "ci95": [
+   0.6292864719239133,
+   0.6894247742369985
+  ]
+ },
+ "B": {
+  "k": 700,
+  "n": 950,
+  "rate": 0.7368421052631579,
+  "ci95": [
+   0.7079269000122921,
+   0.7638496156864261
+  ]
+ },
+ "paired": {
+  "A_only": 10,
+  "B_only": 83,
+  "test": "exact McNemar, two-sided",
+  "p": 1.848512223084717e-15
+ },
+ "by_group": {
+  "small": {
+   "group": "small",
+   "n": 265,
+   "rate_A": 0.9509433962264151,
+   "rate_B": 0.9433962264150944
+  },
+  "medium": {
+   "group": "medium",
+   "n": 378,
+   "rate_A": 0.6375661375661376,
+   "rate_B": 0.671957671957672
+  },
+  "large": {
+   "group": "large",
+   "n": 307,
+   "rate_A": 0.4364820846905538,
+   "rate_B": 0.6384364820846905
+  }
+ },
+ "meta": {
+  "script": "scripts/compute_rates.py",
+  "args": {
+   "out": "results/2026-01-15/model_comparison.json",
+   "seed": 0,
+   "force": false
+  },
+  "created": "2026-12-03T22:45:33",
+  "git_commit": "unknown",
+  "script_sha256": "583ee22198f178c386a3ef49d923fcd5270c0735fbd14212438ce2d927a0cdb7",
+  "fractions": "all rates are fractions of 1"
+ }
+}

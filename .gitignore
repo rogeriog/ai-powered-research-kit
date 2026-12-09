@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tmp
+*.aux
+*.log
+*.pdf
+example/results/*/model_comparison*.json.tmp

@@ -1,0 +1,157 @@
+# Claims manifest: every number printed in the paper, where it comes from, and how to check it.
+# Put this file at reproducibility/claims.toml with the tools next to it.
+#
+# Check data and text:   python reproducibility/check_claims.py --tex
+# Add claims:            python reproducibility/add_claims.py new_claims.toml      (refuses wrong values)
+# Provenance table:      python reproducibility/make_provenance_table.py
+#
+# ── Fields of a [[claim]] ─────────────────────────────────────────────────────────────────────────────────
+#   id           stable identifier, prefixed by section or figure (fig2_, tab1_, abs_, si_); never reused
+#   section      paper section, table or figure
+#   location     where the value is printed: a key of [config].tex (main, si, ...), "cut" (no longer printed,
+#                data still checked) or "none" (registered result, not printed)
+#   quantity     what the number is, with units and the population ("% of the 950 test items")
+#   printed      the value as printed; several values in one claim are separated by ", ", "; " or " / "
+#   printed_tex  optional list of strings to search in the .tex when they differ from `printed`
+#   value        value to print according to the data; equals `printed` unless status is not "match"
+#   status       match | rounding | mismatch | untraced | not_printed
+#                match: text and data agree; rounding/mismatch: the text needs `value`;
+#                untraced: printed but no source found yet (listed, not checked); not_printed: result only
+#   data         results file (JSON, CSV or parquet), relative to the repository root
+#   external     true if `data` lives outside the repository (relative to the external root)
+#   key          human-readable location inside the file
+#   extract      Python expression on d (parsed JSON) or df (DataFrame), with np and pd available
+#   check        eq | approx | rtol | lt | gt, against `expected` (scalar or list)
+#   expected     value(s) the extraction must give
+#   tol          for approx (absolute) and rtol (relative); for a printed value use half of the last digit
+#   script       script that writes `data`
+#   run          exact command, with every argument that matters
+#   env          Python environment (as named in AGENTS.md)
+#   job          SLURM job id(s) and wall time, when run on the cluster
+#   notes        anything a reader needs to interpret the number
+#
+# Every value in `printed` must come from `data` through `extract`; a number computed by hand or in an
+# interactive session is first turned into a script that writes a results file.
+
+[config]
+root = ".."                                     # repository root, relative to this file
+tex = { main = "paper/main.tex", si = "paper/supplementary.tex" }
+external_root_env = "PROJECT_EXTERNAL_ROOT"     # default: parent directory of the repository
+
+# ── One example of each kind of headline figure (see example/ for a complete, passing project) ──────────
+
+# A rate in the abstract, printed to one decimal
+[[claim]]
+id = "abs_success_rate"
+section = "Abstract"
+location = "main"
+quantity = "Success rate of the method on the 950 test items (%)"
+printed = "74.0"
+value = "74.0"
+status = "match"
+data = "results/2026-01-15/evaluation_summary.json"
+key = "method.all.rate"
+extract = "100 * d['method']['all']['rate']"
+check = "approx"
+expected = 74.0
+tol = 0.05
+script = "scripts/evaluation_summary.py"
+run = "python scripts/evaluation_summary.py --runs runs/eval_2026-01-14 --out results/2026-01-15/evaluation_summary.json"
+env = "project_env"
+job = "12345678 (CPU, 4 min)"
+
+# A paired test printed as a bound
+[[claim]]
+id = "res_method_vs_baseline_p"
+section = "Results"
+location = "main"
+quantity = "Exact McNemar p, method vs baseline on the same 950 items"
+printed = "p<10^{-10}"
+value = "p<10^{-10}"
+status = "match"
+data = "results/2026-01-15/evaluation_summary.json"
+key = "paired.all.p"
+extract = "d['paired']['all']['p']"
+check = "lt"
+expected = 1e-10
+script = "scripts/evaluation_summary.py"
+run = "python scripts/evaluation_summary.py --runs runs/eval_2026-01-14 --out results/2026-01-15/evaluation_summary.json"
+env = "project_env"
+notes = "exact value 2.1e-20"
+
+# A whole table row (or column) from a CSV, one claim per row
+[[claim]]
+id = "tab2_row_method"
+section = "Table 2"
+location = "main"
+quantity = "Table 2, method row: MAE on the four test sets (eV/atom)"
+printed = "0.031, 0.045, 0.052, 0.118"
+value = "0.031, 0.045, 0.052, 0.118"
+status = "match"
+data = "results/2026-01-20/table2.csv"
+key = "row method, columns set1..set4"
+extract = "df.set_index('model').loc['method', ['set1', 'set2', 'set3', 'set4']].tolist()"
+check = "approx"
+expected = [0.031, 0.045, 0.052, 0.118]
+tol = 0.0005
+script = "scripts/make_table2.py"
+run = "python scripts/make_table2.py --out results/2026-01-20/table2.csv"
+env = "project_env"
+
+# A number in a figure caption (the figure script reads the same results file)
+[[claim]]
+id = "fig3_caption_n"
+section = "Figure 3"
+location = "main"
+quantity = "Figure 3 caption: number of structures plotted"
+printed = "4,998"
+value = "4,998"
+status = "match"
+data = "results/2026-01-18/figure3_data.json"
+key = "n_points"
+extract = "d['n_points']"
+check = "eq"
+expected = 4998
+script = "scripts/figure3_data.py (figure: scripts/plot_figure3.py, reads this file only)"
+run = "python scripts/figure3_data.py --out results/2026-01-18/figure3_data.json"
+env = "project_env"
+
+# Data kept outside the repository (to be deposited with the data)
+[[claim]]
+id = "si_large_run_time"
+section = "SI, compute"
+location = "si"
+quantity = "Mean wall time per structure of the full run (s)"
+printed = "209"
+value = "209"
+status = "match"
+data = "project_runs/eval_full/summary.json"
+external = true
+key = "wall_s_mean"
+extract = "d['wall_s_mean']"
+check = "approx"
+expected = 209
+tol = 0.5
+script = "scripts/summarise_runs.py"
+run = "python scripts/summarise_runs.py --runs $PROJECT_EXTERNAL_ROOT/project_runs/eval_full"
+env = "project_env"
+job = "12345690-12345720 (GPU array)"
+
+# A number printed in the paper whose source has not been found: listed by the checker until fixed
+[[claim]]
+id = "intro_dataset_size"
+section = "Introduction"
+location = "main"
+quantity = "Size of the training set"
+printed = "540,000"
+value = "540,000"
+status = "untraced"
+data = ""
+key = ""
+extract = ""
+check = "eq"
+expected = 0
+script = ""
+run = ""
+env = ""
+notes = "printed since v1; write the count from the data loader into a results file and register it"

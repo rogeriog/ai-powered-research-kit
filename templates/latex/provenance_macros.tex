@@ -1,0 +1,24 @@
+% Provenance markers for drafts.  \input{provenance_macros} in the preamble (needs xcolor and url).
+%
+%   \tbdval{LABEL}       a number that does not exist yet; LABEL is a row of reports/PLACEHOLDERS.md
+%   \verifyref{URL}      a reference added or changed and not yet checked by a person; put it right after
+%                        the \cite / \citep, with the DOI, arXiv or publisher URL to check against
+%   \placeholder{TEXT}   a full-width box for a paragraph, figure or table that is still to be written
+%
+% For submission set \submissiontrue (before or after \input): \verifyref and \placeholder disappear, and a
+% remaining \tbdval stops the build, so a pending number cannot reach the journal.
+
+\newif\ifsubmission
+\submissionfalse
+
+\newcommand{\tbdval}[1]{\ifsubmission
+  \errmessage{Pending value \detokenize{#1} (see reports/PLACEHOLDERS.md)}\else
+  {\color{red}\textbf{[TBD:}\allowbreak{\scriptsize\detokenize{#1}}\textbf{]}}\fi}
+
+\newcommand{\verifyref}[1]{\ifsubmission\else
+  {\color{red!70!black}\footnotesize\,[verify reference: \url{#1}]}\fi}
+
+\newcommand{\placeholder}[1]{\ifsubmission\else
+  \par\vspace{0.5em}\noindent\fcolorbox{red}{yellow!10}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{PLACEHOLDER:}\par#1}}%
+  \par\vspace{0.5em}\fi}

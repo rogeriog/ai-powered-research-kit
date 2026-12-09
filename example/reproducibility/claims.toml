@@ -1,0 +1,136 @@
+# Claims manifest of the example paper. Field reference: templates/claims.toml.
+# Check:  python ../tools/check_claims.py --manifest reproducibility/claims.toml --tex      (from example/)
+
+[config]
+root = ".."                                   # repository root, relative to this file
+tex = { main = "paper/paper.tex" }            # location tag -> LaTeX file
+external_root_env = "EXAMPLE_EXTERNAL_ROOT"   # data outside the repository (claims with external = true)
+
+# ───────── 2026-01-15: method comparison (Section Results, Table 1) ─────────
+
+[[claim]]
+id = "res_rate_B"
+section = "Results"
+location = "main"
+quantity = "Recovery rate of method B on the 950 test items (%)"
+printed = "73.7"
+value = "73.7"
+status = "match"
+data = "results/2026-01-15/model_comparison.json"
+key = "B.rate"
+extract = "100 * d['B']['rate']"
+check = "approx"
+expected = 73.7
+tol = 0.05                                    # half of the last printed digit: catches any change in the print
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+job = "login node, 2 s"
+
+[[claim]]
+id = "res_ci_B"
+section = "Results"
+location = "main"
+quantity = "Method B, 95% Wilson interval (%)"
+printed = "70.8, 76.4"                        # several values in one claim: each must be found in the text
+value = "70.8, 76.4"
+status = "match"
+data = "results/2026-01-15/model_comparison.json"
+key = "B.ci95"
+extract = "[100 * x for x in d['B']['ci95']]"
+check = "approx"
+expected = [70.8, 76.4]
+tol = 0.05
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+
+[[claim]]
+id = "res_rate_A"
+section = "Results"
+location = "main"
+quantity = "Recovery rate of method A (baseline) on the 950 test items (%)"
+printed = "66.0"
+value = "66.0"
+status = "match"
+data = "results/2026-01-15/model_comparison.json"
+key = "A.rate"
+extract = "100 * d['A']['rate']"
+check = "approx"
+expected = 66.0
+tol = 0.05
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+
+[[claim]]
+id = "res_n_test"
+section = "Results"
+location = "main"
+quantity = "Number of test items"
+printed = "950"
+value = "950"
+status = "match"
+data = "results/2026-01-15/model_comparison.json"
+key = "B.n"
+extract = "d['B']['n']"
+check = "eq"                                  # counts are exact
+expected = 950
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+
+[[claim]]
+id = "res_paired_counts"
+section = "Results"
+location = "main"
+quantity = "Paired comparison: items only B recovers, items only A recovers"
+printed = "83, 10"
+value = "83, 10"
+status = "match"
+data = "results/2026-01-15/model_comparison.json"
+key = "paired.B_only, paired.A_only"
+extract = "[d['paired']['B_only'], d['paired']['A_only']]"
+check = "eq"
+expected = [83, 10]
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+
+[[claim]]
+id = "res_paired_p"
+section = "Results"
+location = "main"
+quantity = "Exact McNemar p, B vs A (printed as an upper bound)"
+printed = "p<10^{-10}"
+printed_tex = ["p<10^{-10}"]                  # the string as it appears in the .tex when it differs from `printed`
+value = "p<10^{-10}"
+status = "match"
+data = "results/2026-01-15/model_comparison.json"
+key = "paired.p"
+extract = "d['paired']['p']"
+check = "lt"                                  # a bound in the text is checked as a bound
+expected = 1e-10
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+notes = "exact value 1.8e-15"
+
+[[claim]]
+id = "res_group_table"
+section = "Results, Table 1"
+location = "main"
+quantity = "Table 1, recovery rate by size, method A then method B, small/medium/large (%)"
+printed = "95.1, 63.8, 43.6, 94.3, 67.2, 63.8"
+value = "95.1, 63.8, 43.6, 94.3, 67.2, 63.8"
+status = "match"
+data = "results/2026-01-15/model_comparison_by_group.csv"
+key = "rate_A, rate_B by group (rows small, medium, large)"
+extract = "list(100 * df.set_index('group').loc[['small', 'medium', 'large'], 'rate_A']) + list(100 * df.set_index('group').loc[['small', 'medium', 'large'], 'rate_B'])"
+check = "approx"
+expected = [95.1, 63.8, 43.6, 94.3, 67.2, 63.8]
+tol = 0.05
+script = "scripts/compute_rates.py"
+run = "python scripts/compute_rates.py --out results/2026-01-15/model_comparison.json --seed 0"
+env = "project_env"
+notes = "one claim per table: the text check finds every cell; 63.8 occurs twice, which the checker lists for a manual look"

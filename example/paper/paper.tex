@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{xcolor,url,booktabs}
+\input{../../templates/latex/provenance_macros}
+% \submissiontrue   % uncomment for submission: markers disappear and pending values stop the build
+
+\begin{document}
+\section{Results}
+
+% Numbers below are registered in reproducibility/claims.toml (ids in the comments) and come from
+% results/2026-01-15/model_comparison.json, written by scripts/compute_rates.py.
+
+Method~B recovers $73.7\%$ of the $950$ test items ($95\%$ interval $70.8$--$76.4\%$), against $66.0\%$ for
+method~A.  % res_rate_B, res_ci_B, res_n_test, res_rate_A
+On the same items it recovers $83$ items that method~A misses and loses $10$ (exact McNemar test,
+$p<10^{-10}$).  % res_paired_counts, res_paired_p
+The gain is concentrated on large items (Table~\ref{tab:groups}).
+The rate on the held-out set is \tbdval{HELDOUT_RATE_B}\%.  % pending: see reports/PLACEHOLDERS.md
+
+The baseline follows the protocol of Ref.~\cite{someone2025}\verifyref{https://doi.org/10.0000/example}.
+
+\begin{table}[h]
+\centering
+\caption{Recovery rate by item size (\%).}  % res_group_table
+\label{tab:groups}
+\begin{tabular}{lccc}
+\toprule
+Size & Items & Method A & Method B \\
+\midrule
+Small  & 265 & 95.1 & 94.3 \\
+Medium & 378 & 63.8 & 67.2 \\
+Large  & 307 & 43.6 & 63.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{1}
+\bibitem{someone2025} A.~Someone, Example reference, 2025.
+\end{thebibliography}
+\end{document}
